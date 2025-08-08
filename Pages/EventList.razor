@@ -1,0 +1,24 @@
+@page "/events"
+@using EventEaseApp.State
+@using System.Threading.Tasks
+
+@inject EventState EventState
+
+<h3>Events</h3>
+
+<div class="row">
+    <Virtualize Items="events" Context="_event">
+        <div class="col-md-4 mb-3">
+            <EventCard _event="_event" />
+        </div>
+    </Virtualize>
+</div>
+
+@code {
+    private List<Event> events;
+
+    protected override async Task OnInitializedAsync()
+    {
+        events = await EventState.GetEventsAsync();
+    }
+}

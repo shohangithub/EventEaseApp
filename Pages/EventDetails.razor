@@ -1,0 +1,43 @@
+@page "/detail/{id:int}"
+@using EventEaseApp.State
+@inject EventState EventState
+
+@inject NavigationManager Navigation
+
+
+
+
+<h1>Event Details</h1>
+
+
+@if (this.selectedEvent == null)
+{
+    <p>Event not found.</p>
+}
+else
+{
+    <EventCard _event="selectedEvent" IsShowDetailButton="false" />
+    <a class="btn btn-primary" href="/register/@selectedEvent.Id">Register</a>
+    <button class="btn btn-secondary ms-2" @onclick="@(() => Navigation.NavigateTo("/events"))">Back to List</button>
+    
+    <h3 class="mt-4">Registered Users</h3>
+    <AttendanceTracker Event="selectedEvent" />
+
+}
+
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Event? selectedEvent;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id != 0)
+        {
+            this.selectedEvent = await EventState.GetEventByIdAsync(Id);
+        }
+    }
+}
+

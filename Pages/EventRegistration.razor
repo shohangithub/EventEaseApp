@@ -1,0 +1,100 @@
+@page "/register/{Id:int}"
+@using EventEaseApp.State
+@implements IDisposable
+@inject EventState EventState
+@inject UserSessionState UserSession
+@inject NavigationManager Navigation
+
+<h3 class="mb-4">🎉 Register for Event</h3>
+
+@if (SelectedEvent == null)
+{
+    <div class="alert alert-danger">❌ Event not found.</div>
+}
+else if (UserSession.Registered)
+{
+    <div class="alert alert-success">
+        ✅ Thank you for registering, <strong>@UserSession.Name</strong>!
+    </div>
+    <button class="btn btn-outline-primary btn-sm" title="View Details"
+        @onclick="@(() => Navigation.NavigateTo($"/detail/{SelectedEvent.Id}"))">
+        View Details
+    </button>
+}
+else if (UserSession.IsAlreadyRegister(SelectedEvent.Id))
+{
+    <div class="alert alert-success">
+        ✅ You are already registered as , <strong>@UserSession.Name</strong>!
+    </div>
+    <button class="btn btn-outline-primary btn-sm" title="View Details"
+        @onclick="@(() => Navigation.NavigateTo($"/detail/{SelectedEvent.Id}"))">
+        View Details
+    </button>
+}
+else
+{
+    <div class="alert alert-info mb-4">
+        📅 You are registering for: <strong>@SelectedEvent.Name</strong>
+    </div>
+
+    <EditForm Model="registration" OnValidSubmit="HandleSubmitRegistration">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label for="name" class="form-label">Name</label>
+            <InputText id="name" class="form-control" @bind-Value="registration.Name" />
+            <ValidationMessage For="@(() => registration.Name)" />
+        </div>
+
+        <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <InputText id="email" class="form-control" @bind-Value="registration.Email" type="email" />
+            <ValidationMessage For="@(() => registration.Email)" />
+        </div>
+
+        <div class="mb-3">
+            <label for="message" class="form-label">Message (optional)</label>
+            <InputTextArea id="message" class="form-control" @bind-Value="registration.Message" rows="4" />
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">🚀 Register Now</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Event? SelectedEvent;
+    private RegistrationModel registration = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id != 0)
+        {
+            SelectedEvent = await EventState.GetEventByIdAsync(Id);
+        }
+    }
+
+    private void HandleSubmitRegistration()
+    {
+        if (SelectedEvent == null) return;
+
+        UserSession.Name = registration.Name;
+        UserSession.Email = registration.Email;
+        UserSession.Registered = true;
+
+        if (!string.IsNullOrWhiteSpace(registration.Name) &&
+        !string.IsNullOrWhiteSpace(registration.Email))
+        {
+            EventState.RegisterAttendee(SelectedEvent.Id, registration);
+            UserSession.SelectedEvents.Add(SelectedEvent);
+        }
+    }
+
+    public void Dispose()
+    {
+        UserSession.Registered = false;
+    }
+}

@@ -1,0 +1,31 @@
+@namespace EventEaseApp
+
+@if (Event?.Attendees == null || !Event.Attendees.Any())
+{
+    <div class="alert alert-info text-center">
+        👥 No attendees have registered yet.
+    </div>
+}
+else
+{
+    <div class="mt-4">
+        <h5 class="mb-3">✅ Registered Attendees</h5>
+        <ul class="list-group">
+            @foreach (var attendee in Event.Attendees)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>@attendee.Name</strong><br />
+                        <small class="text-muted">@attendee.Email</small>
+                    </div>
+                    <span class="badge bg-primary">🎟️</span>
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public Event Event { get; set; } = new();
+}
